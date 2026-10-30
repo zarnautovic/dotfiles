@@ -5,8 +5,10 @@
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 # Run Sketchybar together with AeroSpace
 # sketchbar has a built-in detection of already running process,
-# so it won't be run twice on AeroSpace restart
-after-startup-command = ['exec-and-forget sketchybar']
+# so it won't be run twice on AeroSpace restart.
+# If brew services already started it (at login it races AeroSpace and reads an
+# empty workspace list), reload it now that the AeroSpace server is up.
+after-startup-command = ['exec-and-forget pgrep -x sketchybar >/dev/null && sketchybar --reload || sketchybar']
 
 # Start AeroSpace at login
 start-at-login = true
@@ -34,7 +36,9 @@ default-root-container-orientation = 'auto'
 # See https://nikitabobko.github.io/AeroSpace/commands#move-mouse
 # Fallback value (if you omit the key): on-focused-monitor-changed = []
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
-on-focus-changed = "move-mouse window-lazy-center"
+# Also refresh SketchyBar's app icons: a window opened/closed/moved changes focus,
+# and this fires after AeroSpace has already placed it.
+on-focus-changed = ['move-mouse window-lazy-center', 'exec-and-forget sketchybar --trigger aerospace_windows_change']
 
 # You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
 # Useful if you don't use this macOS feature, but accidentally hit cmd-h or cmd-alt-h key
@@ -44,7 +48,7 @@ automatically-unhide-macos-hidden-apps = false
 
 # Notify Sketchybar about workspace change
 exec-on-workspace-change = ['/bin/bash', '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; sketchybar --trigger aerospace_windows_change'
+    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE VISIBLE_WORKSPACES=$(aerospace list-workspaces --monitor all --visible | paste -sd, -); sketchybar --trigger aerospace_windows_change'
 ]
 
 
@@ -137,6 +141,8 @@ exec-on-workspace-change = ['/bin/bash', '-c',
     alt-6 = 'workspace 6'
     alt-7 = 'workspace 7'
     alt-8 = 'workspace 8'
+    alt-9 = 'workspace 9'
+    alt-0 = 'workspace 10'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
     alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1']
@@ -147,11 +153,15 @@ exec-on-workspace-change = ['/bin/bash', '-c',
     alt-shift-6 = ['move-node-to-workspace 6', 'workspace 6']
     alt-shift-7 = ['move-node-to-workspace 7', 'workspace 7']
     alt-shift-8 = ['move-node-to-workspace 8', 'workspace 8']
+    alt-shift-9 = ['move-node-to-workspace 9', 'workspace 9']
+    alt-shift-0 = ['move-node-to-workspace 10', 'workspace 10']
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
     alt-tab = 'workspace-back-and-forth'
-    # See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
-    alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+    # move-workspace-to-monitor fails for force-assigned workspaces (all of them now),
+    # so move the focused window to the other monitor instead.
+    # See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-monitor
+    alt-shift-tab = 'move-node-to-monitor --focus-follows-window --wrap-around next'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#mode
     alt-shift-semicolon = 'mode service'
@@ -188,15 +198,20 @@ run = "move-node-to-workspace 2"
 if.app-id = 'com.todesktop.230313mzl4w4u92'
 run = "move-node-to-workspace 3"
 
+# 1-6 on the main monitor (DELL U2722DE), 7-10 on the one to the right (DELL U2422HE).
+# 'secondary' only matches with exactly two monitors; the name fallback covers an
+# open lid (three monitors). Undocked there is only one monitor, so all of them land there.
 [workspace-to-monitor-force-assignment]
     1 = 'main'
     2 = 'main'
-    3 = ['dell u2722de', 'main']
+    3 = 'main'
     4 = 'main'
     5 = 'main'
     6 = 'main'
-    7 = 'main'
-    8 = 'main'
+    7 = ['secondary', 'dell u2422he']
+    8 = ['secondary', 'dell u2422he']
+    9 = ['secondary', 'dell u2422he']
+    10 = ['secondary', 'dell u2422he']
 
 
 
