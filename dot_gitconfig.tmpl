@@ -9,7 +9,7 @@
 	rebase = true
 [credential "https://github.com"]
 	helper = 
-	helper = !{{ if eq .chezmoi.os "darwin" }}/opt/homebrew/bin/gh{{ else }}gh{{ end }} auth git-credential
+	helper = !{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/gh{{ else }}gh{{ end }} auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !{{ if eq .chezmoi.os "darwin" }}/opt/homebrew/bin/gh{{ else }}gh{{ end }} auth git-credential
+	helper = !{{ if eq .chezmoi.os "darwin" }}{{ .chezmoi.homeDir }}/.local/share/mise/shims/gh{{ else }}gh{{ end }} auth git-credential
