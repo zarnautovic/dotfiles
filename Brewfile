@@ -26,6 +26,8 @@ cask "font-jetbrains-mono-nerd-font"
 tap "FelixKratz/formulae"
 brew "sketchybar"
 brew "lua"
+brew "switchaudio-osx"  # volume popup: list and switch output devices
+brew "ical-buddy"       # calendar popup: today's and tomorrow's events
 
 # AeroSpace configuration lives in ~/.config/aerospace.
 tap "nikitabobko/tap"

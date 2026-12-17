@@ -2,6 +2,7 @@ local cpu = sbar.add("item", "cpu", {
   position = "right",
   update_freq = 2,
   icon = { string = "􀧓" },
+  click_script = "open -a 'Activity Monitor'",
 })
 
 local CPU_CMD = [[
